@@ -1,15 +1,5 @@
-import { Text, View } from "react-native";
+import { Redirect } from "expo-router";
 
 export default function Index() {
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text style={{ fontSize: 24, color: "#ef4444" }}>go go go Dota</Text>
-    </View>
-  );
+  return <Redirect href="/(tabs)" />;
 }

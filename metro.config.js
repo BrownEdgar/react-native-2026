@@ -1,25 +1,16 @@
+const fs = require("fs");
 const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require("nativewind/metro");
 
-let config = getDefaultConfig(__dirname);
-config = withNativeWind(config, { input: "./app/globals.css" });
+const config = getDefaultConfig(__dirname);
 
-// Fix: Web can't resolve "./wrap-jsx" from react-native-css-interop
-const originalResolveRequest = config.resolver?.resolveRequest;
-config.resolver = config.resolver ?? {};
-config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (
-    moduleName === "./wrap-jsx" &&
-    context.originModulePath?.includes("react-native-css-interop")
-  ) {
-    const dir = path.dirname(context.originModulePath);
-    return { type: "sourceFile", filePath: path.join(dir, "wrap-jsx.js") };
-  }
-  if (typeof originalResolveRequest === "function") {
-    return originalResolveRequest(context, moduleName, platform);
-  }
-  return context.resolveRequest(context, moduleName, platform);
-};
+// Кэш file map в папке проекта — при ошибке "Unable to deserialize" удалите .metro-file-map-cache
+const fileMapCacheDir = path.join(__dirname, ".metro-file-map-cache");
+if (!fs.existsSync(fileMapCacheDir)) {
+  fs.mkdirSync(fileMapCacheDir, { recursive: true });
+}
+config.fileMapCacheDirectory = fileMapCacheDir;
+config.resetCache = true;
 
-module.exports = config;
+module.exports = withNativeWind(config, { input: "./app/globals.css" });
